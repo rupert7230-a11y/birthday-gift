@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>عَالَمٌ صُنِعَ لِعَيْنَيْكِ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+
+/* ============ TOKENS ============ */
+:root{
+  --charcoal:#0d0d0d;
+  --charcoal-2:#161210;
+  --charcoal-3:#1e1713;
+  --mahogany:#2a1810;
+  --mahogany-light:#4a2c1a;
+  --mahogany-lighter:#6b4226;
+  --amber:#ffaa33;
+  --amber-soft:#ffcb7a;
+  --amber-dim:#b5701c;
+  --gold:#d4af37;
+  --gold-light:#f2d98a;
+  --gold-dim:#8a6a1f;
+  --crimson:#7a1f1f;
+  --crimson-light:#a83a3a;
+  --paper:#ece0c8;
+  --paper-dark:#d8c49a;
+  --ink:#2c1810;
+  --font-display:'Scheherazade New', serif;
+  --font-body:'Amiri', serif;
+  --font-latin:'Cormorant Garamond', serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;background:var(--charcoal);}
+body{
+  font-family:var(--font-body);
+  color:var(--paper);
+  overflow:hidden;
+  width:100%;
+  height:100%;
+  position:fixed;
+  inset:0;
+}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;margin:0;}
+p{margin:0;}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit;}
+::selection{background:var(--gold-dim);color:var(--paper);}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}
+}
+
+/* ============ AMBIENT EMBERS (global) ============ */
+#embers{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
+.ember{
+  position:absolute;
+  bottom:-10px;
+  width:3px;height:3px;
+  border-radius:50%;
+  background:radial-gradient(circle, var(--amber-soft), var(--amber) 60%, transparent 100%);
+  opacity:0;
+  animation:emberRise linear infinite;
+  box-shadow:0 0 6px 1px var(--amber);
+}
+@keyframes emberRise{
+  0%{transform:translateY(0) translateX(0);opacity:0;}
+  8%{opacity:0.85;}
+  50%{transform:translateY(-52vh) translateX(12px);}
+  92%{opacity:0.3;}
+  100%{transform:translateY(-100vh) translateX(-6px);opacity:0;}
+}
+
+/* ============ APP / STAGES ============ */
+#app{position:fixed;inset:0;overflow:hidden;background:var(--charcoal);}
+.stage{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6vh 5vw;
+  text-align:center;
+  opacity:0;
+  filter:blur(10px);
+  pointer-events:none;
+  transition:opacity 1.15s ease, filter 1.15s ease;
+  overflow-y:auto;
+  z-index:1;
+}
+.stage.active{opacity:1;filter:blur(0);pointer-events:auto;z-index:2;}
+.stage::before{
+  content:"";
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 40%, rgba(255,170,51,0.07), transparent 60%),
+             radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.9), transparent 55%),
+             var(--charcoal);
+  z-index:-1;
+}
+
+/* transition flare used for cinematic beats */
+#flare{
+  position:fixed;inset:0;z-index:50;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, rgba(255,180,90,0.9), rgba(255,170,51,0.15) 40%, transparent 70%);
+  opacity:0;
+}
+#flare.pulse{animation:flarePulse 1.1s ease;}
+@keyframes flarePulse{
+  0%{opacity:0;}
+  35%{opacity:0.9;}
+  100%{opacity:0;}
+}
+
+/* ============ SHARED: FLAME ============ */
+.flame{
+  display:inline-block;
+  width:8px;height:14px;
+  border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
+  background:radial-gradient(circle at 50% 70%, var(--amber-soft), var(--amber) 55%, rgba(255,170,51,0) 100%);
+  box-shadow:0 0 10px 2px rgba(255,170,51,0.55), 0 0 22px 6px rgba(255,170,51,0.18);
+  transform-origin:50% 100%;
+  animation:flicker 2.4s ease-in-out infinite;
+}
+@keyframes flicker{
+  0%,100%{transform:scaleY(1) scaleX(1) rotate(0deg);opacity:0.95;}
+  20%{transform:scaleY(1.08) scaleX(0.94) rotate(-2deg);opacity:1;}
+  45%{transform:scaleY(0.92) scaleX(1.05) rotate(2deg);opacity:0.85;}
+  70%{transform:scaleY(1.05) scaleX(0.96) rotate(-1deg);opacity:1;}
+}
+
+/* ============ SHARED: VICTORIAN BUTTON ============ */
+.victorian-btn{
+  position:relative;
+  margin-top:2.6rem;
+  padding:0.85em 2.6em;
+  font-family:var(--font-display);
+  font-size:clamp(1.05rem,2.4vw,1.35rem);
+  letter-spacing:0.03em;
+  color:var(--gold-light);
+  background:linear-gradient(180deg, rgba(212,175,55,0.08), rgba(212,175,55,0.02));
+  border:1px solid var(--gold-dim);
+  outline:1px solid rgba(212,175,55,0.25);
+  outline-offset:4px;
+  border-radius:2px;
+  transition:all 0.45s ease;
+  opacity:0;
+  animation:btnReveal 1s ease forwards;
+  animation-delay:0.4s;
+}
+.victorian-btn.hidden{display:none;}
+@keyframes btnReveal{to{opacity:1;}}
+.victorian-btn:hover, .victorian-btn:focus-visible{
+  color:var(--charcoal);
+  background:linear-gradient(180deg, var(--gold-light), var(--gold));
+  box-shadow:0 0 26px 4px rgba(255,170,51,0.4);
+  outline-color:var(--gold);
+}
+.victorian-btn:focus-visible{outline:2px solid var(--amber-soft);outline-offset:5px;}
+
+/* ============================================================
+   STAGE 1 — INVITATION
+   ============================================================ */
+.cover-content{max-width:640px;display:flex;flex-direction:column;align-items:center;}
+.flame-pair{display:flex;gap:2.2rem;margin-bottom:1.6rem;}
+.flame-pair .flame{animation-delay:-1.1s;}
+.cover-title{
+  font-size:clamp(2rem,6vw,3.4rem);
+  line-height:1.5;
+  background:linear-gradient(180deg, var(--gold-light), var(--gold) 55%, var(--gold-dim));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 30px rgba(212,175,55,0.25);
+  animation:titleGlow 5s ease-in-out infinite;
+}
+@keyframes titleGlow{
+  0%,100%{filter:drop-shadow(0 0 6px rgba(212,175,55,0.25));}
+  50%{filter:drop-shadow(0 0 16px rgba(255,170,51,0.4));}
+}
+.cover-divider{
+  width:120px;height:1px;margin:1.4rem 0 1.6rem;
+  background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  position:relative;
+}
+.cover-divider::before{
+  content:"◆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:0.6rem;color:var(--gold);background:var(--charcoal);padding:0 8px;
+}
+.cover-text{
+  font-size:clamp(1.05rem,2.6vw,1.3rem);
+  line-height:2.15;
+  color:var(--paper-dark);
+  font-weight:400;
+}
+
+/* ============================================================
+   STAGE 2 — VAULT GATEWAY
+   ============================================================ */
+#stage2{padding-top:4vh;padding-bottom:4vh;}
+.gate-wrap{
+  position:relative;
+  width:min(92vw,560px);
+  aspect-ratio:5/6;
+  margin-bottom:1.6rem;
+}
+.scene-gate{
+  position:absolute;inset:0;
+  perspective:1900px;
+  border-radius:6px 6px 60px 60px;
+  overflow:hidden;
+  background:var(--charcoal-2);
+  box-shadow:inset 0 0 60px rgba(0,0,0,0.8), 0 0 40px rgba(0,0,0,0.6);
+}
+.gate-glow{
+  position:absolute;inset:8%;
+  background:radial-gradient(ellipse at 50% 40%, rgba(255,170,51,0.55), rgba(255,170,51,0) 65%);
+  opacity:0;
+  transition:opacity 1.6s ease;
+  z-index:1;
+}
+.gate.open .gate-glow{opacity:1;}
+.door{
+  position:absolute;top:0;width:50%;height:100%;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, var(--mahogany-lighter), var(--mahogany) 55%, var(--mahogany) 100%);
+  transition:transform 1.5s cubic-bezier(.68,-0.1,.32,1.1);
+  z-index:2;
+  box-shadow:inset 0 0 40px rgba(0,0,0,0.55);
+}
+.door::before, .door::after{
+  content:"";position:absolute;border:1px solid var(--gold-dim);opacity:0.65;
+}
+.door::before{inset:8% 12%;}
+.door::after{inset:36% 12% 8% 12%;}
+.door-left{left:0;transform-origin:0% 50%;border-left:2px solid var(--gold-dim);}
+.door-right{right:0;transform-origin:100% 50%;border-right:2px solid var(--gold-dim);}
+.gate.open .door-left{transform:rotateY(-112deg);}
+.gate.open .door-right{transform:rotateY(112deg);}
+.door-handle{
+  position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, var(--gold-dim));
+  box-shadow:0 0 8px rgba(212,175,55,0.6);
+  transform:translateY(-50%);
+}
+.door-left .door-handle{right:10%;}
+.door-right .door-handle{left:10%;}
+.door-rivet{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold-dim);box-shadow:0 0 4px rgba(212,175,55,0.5);}
+.gate.shake{animation:gateShake 0.5s ease;}
+@keyframes gateShake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(7px);}
+  60%{transform:translateX(-5px);}
+  80%{transform:translateX(4px);}
+}
+.gate.shake .door{box-shadow:inset 0 0 40px rgba(122,31,31,0.6), 0 0 22px rgba(122,31,31,0.55);}
+
+.keypad-label{
+  font-family:var(--font-display);
+  font-size:1.3rem;color:var(--gold-light);letter-spacing:0.04em;margin-bottom:0.6rem;
+}
+.code-display{
+  direction:ltr;
+  min-width:160px;
+  padding:0.55em 1.2em;
+  margin:0 auto 1rem;
+  border:1px solid var(--gold-dim);
+  border-radius:3px;
+  background:rgba(0,0,0,0.35);
+  font-family:var(--font-latin);
+  font-size:1.5rem;letter-spacing:0.12em;
+  color:var(--amber-soft);
+  min-height:1.6em;
+  display:flex;align-items:center;justify-content:center;
+}
+.code-display .placeholder{color:var(--gold-dim);font-style:italic;font-size:0.95rem;}
+.code-display.error{color:var(--crimson-light);border-color:var(--crimson-light);animation:gateShake 0.5s ease;}
+.keypad-grid{
+  direction:ltr;
+  display:grid;
+  grid-template-columns:repeat(3,54px);
+  gap:10px;
+  justify-content:center;
+}
+.key-btn{
+  width:54px;height:54px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--mahogany-lighter), var(--mahogany) 70%);
+  border:1px solid var(--gold-dim);
+  color:var(--gold-light);
+  font-family:var(--font-latin);font-size:1.15rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.25s ease;
+  box-shadow:0 2px 6px rgba(0,0,0,0.5), inset 0 0 8px rgba(0,0,0,0.4);
+}
+.key-btn:hover, .key-btn:focus-visible{
+  background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 70%);
+  color:var(--charcoal);
+  box-shadow:0 0 14px rgba(255,170,51,0.5);
+}
+.key-btn:focus-visible{outline:2px solid var(--amber-soft);outline-offset:2px;}
+.key-btn.key-ok{color:var(--amber-soft);}
+.key-btn.key-clear{font-size:0.95rem;color:var(--paper-dark);}
+
+/* ============================================================
+   STAGE 3 — TABLE & ENVELOPES
+   ============================================================ */
+#stage3{justify-content:flex-start;padding-top:5vh;}
+.hall-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;}
+.distant-glow{
+  position:absolute;width:120px;height:70px;border-radius:50%;
+  background:radial-gradient(ellipse, rgba(255,170,51,0.16), transparent 70%);
+  filter:blur(6px);
+}
+.dg1{top:12%;left:8%;} .dg2{top:20%;right:10%;} .dg3{bottom:14%;left:14%;}
+.dg4{bottom:18%;right:8%;} .dg5{top:6%;left:46%;}
+
+.section-header{
+  font-size:clamp(1.3rem,3.4vw,1.9rem);
+  color:var(--gold-light);
+  max-width:680px;
+  line-height:1.7;
+  margin-bottom:2.2rem;
+  text-shadow:0 0 18px rgba(212,175,55,0.2);
+}
+.table-scene{
+  display:flex;flex-direction:column;align-items:center;gap:0.4rem;
+  width:100%;max-width:760px;
+}
+.chair-svg{width:70px;height:auto;opacity:0.8;}
+.table-surface{
+  position:relative;
+  width:min(94vw,700px);
+  aspect-ratio:16/8;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255,170,51,0.10), transparent 55%),
+    linear-gradient(160deg, var(--mahogany-lighter), var(--mahogany) 60%, #1a0f0a);
+  border:1px solid var(--gold-dim);
+  box-shadow:0 20px 50px rgba(0,0,0,0.6), inset 0 0 60px rgba(0,0,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+  padding:1rem;
+}
+.candelabra{position:absolute;top:8%;display:flex;gap:8px;align-items:flex-end;}
+.candelabra .flame{animation-duration:2s;}
+.candelabra-left{left:4%;}
+.candelabra-right{right:4%;}
+.candelabra .flame:nth-child(2){transform:translateY(-4px);}
+.candelabra .flame:nth-child(1){animation-delay:-0.6s;}
+.candelabra .flame:nth-child(3){animation-delay:-1.4s;}
+
+.envelopes{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:clamp(6px,2vw,16px);
+  max-width:88%;
+}
+.envelope{
+  position:relative;
+  width:clamp(74px,15vw,102px);
+  height:clamp(52px,10.6vw,72px);
+  background:linear-gradient(160deg, var(--paper), var(--paper-dark));
+  border:1px solid var(--gold-dim);
+  border-radius:2px;
+  box-shadow:0 6px 14px rgba(0,0,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+  padding:6px;
+  opacity:0;
+  transform:translateY(24px) rotate(var(--tilt,0deg));
+  animation:envIn 0.8s ease forwards;
+  transition:transform 0.3s ease, box-shadow 0.3s ease;
+}
+.envelope:nth-child(1){--tilt:-4deg;animation-delay:0.2s;}
+.envelope:nth-child(2){--tilt:3deg;animation-delay:0.5s;}
+.envelope:nth-child(3){--tilt:-2deg;animation-delay:0.8s;}
+.envelope:nth-child(4){--tilt:4deg;animation-delay:1.1s;}
+.envelope:nth-child(5){--tilt:-3deg;animation-delay:1.4s;}
+@keyframes envIn{to{opacity:1;transform:translateY(0) rotate(var(--tilt,0deg));}}
+.envelope:hover, .envelope:focus-visible{
+  transform:translateY(-6px) rotate(0deg) scale(1.04);
+  box-shadow:0 14px 26px rgba(0,0,0,0.6), 0 0 18px rgba(255,170,51,0.25);
+}
+.envelope::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg, transparent 49.4%, rgba(0,0,0,0.12) 50%, transparent 50.6%),
+             linear-gradient(-135deg, transparent 49.4%, rgba(0,0,0,0.12) 50%, transparent 50.6%);
+}
+.env-title{
+  font-family:var(--font-body);font-weight:700;
+  font-size:clamp(0.62rem,1.7vw,0.82rem);
+  color:var(--ink);
+  line-height:1.35;
+  z-index:1;
+  pointer-events:none;
+}
+.env-seal{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--crimson-light), var(--crimson) 70%);
+  box-shadow:0 2px 4px rgba(0,0,0,0.5);
+  z-index:2;
+}
+.env-seal::before{
+  content:"♥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:0.6rem;color:rgba(212,175,55,0.85);
+}
+.envelope.opened .env-seal{opacity:0.35;filter:grayscale(0.4);}
+
+/* Letter modal */
+.letter-modal{
+  position:fixed;inset:0;z-index:40;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.4s ease;
+}
+.letter-modal.show{opacity:1;pointer-events:auto;}
+.letter-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(2px);}
+.letter-card{
+  position:relative;z-index:1;
+  width:min(88vw,460px);
+  max-height:80vh;overflow-y:auto;
+  background:
+    repeating-linear-gradient(rgba(0,0,0,0.02) 0 2px, transparent 2px 26px),
+    linear-gradient(160deg, var(--paper), var(--paper-dark));
+  border:1px solid var(--gold);
+  border-radius:2px;
+  padding:2.4rem 1.8rem 2rem;
+  box-shadow:0 30px 70px rgba(0,0,0,0.7);
+  transform:scale(0.85) translateY(20px);
+  transition:transform 0.45s cubic-bezier(.34,1.56,.64,1);
+}
+.letter-modal.show .letter-card{transform:scale(1) translateY(0);}
+.seal-mark{
+  width:40px;height:40px;border-radius:50%;margin:0 auto 1rem;
+  background:radial-gradient(circle at 35% 30%, var(--crimson-light), var(--crimson) 70%);
+  box-shadow:0 3px 8px rgba(0,0,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(212,175,55,0.9);font-size:1.1rem;
+}
+.letter-title{
+  color:var(--ink);font-size:1.4rem;text-align:center;margin-bottom:1.1rem;
+}
+.letter-body{
+  color:var(--ink);
+  font-style:italic;
+  font-size:clamp(1rem,2.6vw,1.15rem);
+  line-height:2.1;
+  text-align:center;
+}
+.letter-close{
+  position:absolute;top:10px;left:14px;
+  color:var(--ink);opacity:0.6;font-size:1.2rem;
+}
+.letter-close:hover{opacity:1;}
+
+/* ============================================================
+   STAGE 4 — PIANO
+   ============================================================ */
+.piano-scene{display:flex;flex-direction:column;align-items:center;gap:1.4rem;width:100%;}
+.piano-body{position:relative;width:min(90vw,420px);}
+.piano-lid{width:100%;height:auto;display:block;}
+.keys{
+  direction:ltr;
+  display:flex;gap:6px;justify-content:center;margin-top:-6px;
+}
+.key{
+  width:clamp(38px,9vw,56px);height:clamp(90px,20vw,120px);
+  background:linear-gradient(180deg, #f4ecd8, #d8c49a);
+  border:1px solid var(--gold-dim);
+  border-radius:0 0 6px 6px;
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,0.15), 0 6px 10px rgba(0,0,0,0.4);
+  position:relative;
+  transition:transform 0.15s ease, box-shadow 0.3s ease;
+}
+.key:active{transform:translateY(3px);}
+.key.lit{
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,0.15), 0 0 22px 4px rgba(255,170,51,0.7);
+  animation:keyPulse 1.1s ease-in-out infinite;
+}
+@keyframes keyPulse{
+  0%,100%{filter:brightness(1);}
+  50%{filter:brightness(1.25);}
+}
+.key.done{background:linear-gradient(180deg, var(--gold-light), var(--gold));}
+.key-num{
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-latin);color:var(--mahogany);font-size:0.85rem;opacity:0.5;
+}
+.notes-field{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:3;}
+.music-note{
+  position:absolute;bottom:20%;
+  font-size:1.3rem;color:var(--gold-light);
+  opacity:0;
+  animation:noteFloat 3.2s ease-out forwards;
+  text-shadow:0 0 8px rgba(212,175,55,0.6);
+}
+@keyframes noteFloat{
+  0%{opacity:0;transform:translateY(0) translateX(0) rotate(0deg);}
+  15%{opacity:1;}
+  100%{opacity:0;transform:translateY(-180px) translateX(var(--drift,20px)) rotate(20deg);}
+}
+.audio-wave{
+  display:flex;align-items:flex-end;gap:4px;height:34px;opacity:0;transition:opacity 0.6s ease;
+}
+.audio-wave.playing{opacity:1;}
+.audio-wave span{
+  width:4px;background:linear-gradient(180deg, var(--amber-soft), var(--gold-dim));
+  border-radius:2px;
+  animation:waveBar 1s ease-in-out infinite;
+}
+.audio-wave span:nth-child(1){height:10px;animation-delay:-0.9s;}
+.audio-wave span:nth-child(2){height:22px;animation-delay:-0.6s;}
+.audio-wave span:nth-child(3){height:14px;animation-delay:-0.3s;}
+.audio-wave span:nth-child(4){height:28px;animation-delay:-0.15s;}
+.audio-wave span:nth-child(5){height:16px;animation-delay:-0.75s;}
+.audio-wave span:nth-child(6){height:24px;animation-delay:-0.45s;}
+.audio-wave span:nth-child(7){height:11px;animation-delay:-1.05s;}
+@keyframes waveBar{0%,100%{transform:scaleY(0.4);}50%{transform:scaleY(1);}}
+.audio-embed{opacity:0.001;height:1px;overflow:hidden;}
+.audio-embed.ready{height:auto;opacity:1;margin-top:0.6rem;}
+.piano-hint{color:var(--paper-dark);font-size:0.95rem;margin-top:0.4rem;opacity:0.85;}
+
+/* ============================================================
+   STAGE 5 — CAKE & FINALE
+   ============================================================ */
+.cake-wrap{position:relative;display:flex;justify-content:center;}
+.cake-shape{width:min(80vw,300px);height:auto;display:block;filter:drop-shadow(0 14px 24px rgba(0,0,0,0.6));}
+.cake-text-main{font-family:var(--font-latin);font-style:italic;font-size:19px;fill:var(--gold-light);}
+.cake-text-num{font-family:var(--font-latin);font-weight:600;font-size:34px;fill:var(--gold-light);}
+.candles{position:absolute;inset:0;pointer-events:none;}
+.candle{position:absolute;width:3px;height:16px;background:linear-gradient(180deg, #fff6e0, var(--paper-dark));border-radius:1px;}
+.candle .flame{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:6px;height:11px;}
+.candle.out .flame{animation:none;opacity:0;transform:translateX(-50%) scale(0.2);transition:opacity 0.8s ease, transform 0.8s ease;}
+.candle.out::after{
+  content:"";position:absolute;top:-14px;left:50%;width:3px;height:3px;border-radius:50%;
+  background:rgba(200,200,200,0.5);
+  animation:smokeRise 1.6s ease-out forwards;
+}
+@keyframes smokeRise{
+  0%{opacity:0.6;transform:translate(-50%,0) scale(1);}
+  100%{opacity:0;transform:translate(-50%,-26px) scale(3);}
+}
+
+#blackout{
+  position:fixed;inset:0;z-index:60;
+  background:#000;
+  opacity:0;pointer-events:none;
+  transition:opacity 2.2s ease;
+  display:flex;align-items:center;justify-content:center;
+}
+#blackout.show{opacity:1;pointer-events:auto;}
+.final-text{
+  font-family:var(--font-display);
+  font-size:clamp(1.6rem,5vw,2.6rem);
+  color:#fff;
+  text-shadow:0 0 20px rgba(255,255,255,0.5), 0 0 40px rgba(255,200,140,0.3);
+  opacity:0;
+  transform:scale(0.94);
+  transition:opacity 2s ease, transform 2s ease;
+}
+.final-text.visible{opacity:1;transform:scale(1);}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:480px){
+  .keypad-grid{grid-template-columns:repeat(3,46px);gap:8px;}
+  .key-btn{width:46px;height:46px;font-size:1rem;}
+  .cover-text{line-height:1.95;}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d98a"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#8a6a1f"/>
+    </linearGradient>
+    <linearGradient id="chocGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a2216"/>
+      <stop offset="100%" stop-color="#180e08"/>
+    </linearGradient>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div id="embers"></div>
+<div id="flare"></div>
+
+<div id="app">
+
+  <!-- ===================== STAGE 1 ===================== -->
+  <section class="stage active" id="stage1">
+    <div class="cover-content">
+      <div class="flame-pair"><span class="flame"></span><span class="flame"></span></div>
+      <h1 class="cover-title">عَالَمٌ صُنِعَ لِعَيْنَيْكِ</h1>
+      <div class="cover-divider"></div>
+      <p class="cover-text">
+        إلى التي أورقَ العمرُ بقربها، وأزهرت عتمةُ الأيام من ضيائها..<br>
+        كل عام وأنتِ الأمان لساعاتي، كل عام وأنتِ ملاكي صانع مسراتي.
+        <br><br>
+        في ليلةِ ميلادك هذه، لا نحتفل بمضي الوقت، بل يتأنقُ المساءُ لحضوركِ، وتخجلُ النجوم من بريق عينيكِ.
+        أهلاً بكِ في عالمٍ صممته لكِ وحدكِ.. عالمٍ يحاكي حضني الدافئ وهو ينتظركِ لتملئيه.
+        <br><br>
+        أحبكِ يا أعظم زوجة.. أحبكِ يا رفيقة الدرب.
+      </p>
+      <button class="victorian-btn" onclick="goTo('stage2')"><span>عُبُورُ البَوَّابَةِ</span></button>
+    </div>
+  </section>
+
+  <!-- ===================== STAGE 2 ===================== -->
+  <section class="stage" id="stage2">
+    <div class="gate-wrap">
+      <div class="scene-gate gate" id="gate">
+        <div class="gate-glow"></div>
+        <div class="door door-left">
+          <div class="door-handle"></div>
+        </div>
+        <div class="door door-right">
+          <div class="door-handle"></div>
+        </div>
+      </div>
+    </div>
+    <p class="keypad-label">رَمْزُ الدُّخُولِ</p>
+    <div class="code-display" id="codeDisplay"><span class="placeholder">MM / DD</span></div>
+    <div class="keypad-grid" id="keypadGrid" role="group" aria-label="لوحة رمز الدخول">
+      <button class="key-btn" data-k="1">1</button>
+      <button class="key-btn" data-k="2">2</button>
+      <button class="key-btn" data-k="3">3</button>
+      <button class="key-btn" data-k="4">4</button>
+      <button class="key-btn" data-k="5">5</button>
+      <button class="key-btn" data-k="6">6</button>
+      <button class="key-btn" data-k="7">7</button>
+      <button class="key-btn" data-k="8">8</button>
+      <button class="key-btn" data-k="9">9</button>
+      <button class="key-btn key-clear" data-k="clear">⌫</button>
+      <button class="key-btn" data-k="0">0</button>
+      <button class="key-btn" data-k="/">/</button>
+      <button class="key-btn key-ok" data-k="ok" style="grid-column:2;">✓</button>
+    </div>
+  </section>
+
+  <!-- ===================== STAGE 3 ===================== -->
+  <section class="stage" id="stage3">
+    <div class="hall-bg">
+      <span class="distant-glow dg1"></span><span class="distant-glow dg2"></span>
+      <span class="distant-glow dg3"></span><span class="distant-glow dg4"></span>
+      <span class="distant-glow dg5"></span>
+    </div>
+    <h2 class="section-header">الأسباب التي تجعلني أعشقك كل يوم من جديد</h2>
+    <div class="table-scene">
+      <svg class="chair-svg" viewBox="0 0 120 160"><ellipse cx="60" cy="55" rx="42" ry="50" fill="none" stroke="url(#goldGrad)" stroke-width="2"/><path d="M60 15 C 40 30, 40 80, 60 95 C 80 80, 80 30, 60 15 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.6"/><line x1="30" y1="100" x2="24" y2="155" stroke="url(#goldGrad)" stroke-width="2"/><line x1="90" y1="100" x2="96" y2="155" stroke="url(#goldGrad)" stroke-width="2"/></svg>
+      <div class="table-surface">
+        <div class="candelabra candelabra-left"><span class="flame"></span><span class="flame"></span><span class="flame"></span></div>
+        <div class="candelabra candelabra-right"><span class="flame"></span><span class="flame"></span><span class="flame"></span></div>
+        <div class="envelopes" id="envelopes"></div>
+      </div>
+      <svg class="chair-svg" viewBox="0 0 120 160"><ellipse cx="60" cy="55" rx="42" ry="50" fill="none" stroke="url(#goldGrad)" stroke-width="2"/><path d="M60 15 C 40 30, 40 80, 60 95 C 80 80, 80 30, 60 15 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.6"/><line x1="30" y1="100" x2="24" y2="155" stroke="url(#goldGrad)" stroke-width="2"/><line x1="90" y1="100" x2="96" y2="155" stroke="url(#goldGrad)" stroke-width="2"/></svg>
+    </div>
+    <button class="victorian-btn hidden" id="toMelodyBtn" onclick="goTo('stage4')">الانْتِقَالُ إِلَى المَعْزُوفَةِ</button>
+  </section>
+
+  <!-- ===================== STAGE 4 ===================== -->
+  <section class="stage" id="stage4">
+    <h2 class="section-header" style="font-size:clamp(1.2rem,3vw,1.6rem);">اعزفي النغمة السرية</h2>
+    <div class="piano-scene">
+      <div class="piano-body">
+        <svg class="piano-lid" viewBox="0 0 300 200"><path d="M20,45 C20,20 65,8 125,8 L255,8 C272,8 283,24 277,46 L258,150 C251,177 210,192 148,192 C86,192 38,177 28,150 Z" fill="rgba(212,175,55,0.04)" stroke="url(#goldGrad)" stroke-width="1.5"/><path d="M125,8 L255,8 C272,8 283,24 277,46 L264,92 L118,58 Z" fill="rgba(212,175,55,0.06)" stroke="url(#goldGrad)" stroke-width="1"/></svg>
+        <div class="keys" id="pianoKeys">
+          <div class="key" data-index="0"><span class="key-num">1</span></div>
+          <div class="key" data-index="1"><span class="key-num">2</span></div>
+          <div class="key" data-index="2"><span class="key-num">3</span></div>
+          <div class="key" data-index="3"><span class="key-num">4</span></div>
+          <div class="key" data-index="4"><span class="key-num">5</span></div>
+        </div>
+        <div class="notes-field" id="notesField"></div>
+      </div>
+      <p class="piano-hint" id="pianoHint">اضغطي على المفتاح المتوهج بالترتيب</p>
+      <div class="audio-wave" id="audioWave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="audio-embed" id="audioEmbed"></div>
+    </div>
+    <button class="victorian-btn hidden" id="toCakeBtn" onclick="goTo('stage5')">الانْتِقَالُ إِلَى الاحْتِفَالِ</button>
+  </section>
+
+  <!-- ===================== STAGE 5 ===================== -->
+  <section class="stage" id="stage5">
+    <div class="table-scene">
+      <svg class="chair-svg" viewBox="0 0 120 160"><ellipse cx="60" cy="55" rx="42" ry="50" fill="none" stroke="url(#goldGrad)" stroke-width="2"/><path d="M60 15 C 40 30, 40 80, 60 95 C 80 80, 80 30, 60 15 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.6"/><line x1="30" y1="100" x2="24" y2="155" stroke="url(#goldGrad)" stroke-width="2"/><line x1="90" y1="100" x2="96" y2="155" stroke="url(#goldGrad)" stroke-width="2"/></svg>
+      <div class="table-surface" style="align-items:flex-end;padding-bottom:0;">
+        <div class="candelabra candelabra-left"><span class="flame"></span><span class="flame"></span><span class="flame"></span></div>
+        <div class="candelabra candelabra-right"><span class="flame"></span><span class="flame"></span><span class="flame"></span></div>
+        <div class="cake-wrap">
+          <svg class="cake-shape" viewBox="0 0 300 220">
+            <path d="M40,150 Q40,130 60,130 L240,130 Q260,130 260,150 L255,205 Q255,215 245,215 L55,215 Q45,215 45,205 Z" fill="url(#chocGrad)" stroke="url(#goldGrad)" stroke-width="1.5"/>
+            <path d="M85,90 Q85,75 100,75 L200,75 Q215,75 215,90 L210,130 L90,130 Z" fill="url(#chocGrad)" stroke="url(#goldGrad)" stroke-width="1.5"/>
+            <text x="150" y="172" text-anchor="middle" class="cake-text-main">Happy Birthday</text>
+            <text x="150" y="112" text-anchor="middle" class="cake-text-num">25</text>
+          </svg>
+          <div class="candles" id="candles"></div>
+        </div>
+      </div>
+      <svg class="chair-svg" viewBox="0 0 120 160"><ellipse cx="60" cy="55" rx="42" ry="50" fill="none" stroke="url(#goldGrad)" stroke-width="2"/><path d="M60 15 C 40 30, 40 80, 60 95 C 80 80, 80 30, 60 15 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.6"/><line x1="30" y1="100" x2="24" y2="155" stroke="url(#goldGrad)" stroke-width="2"/><line x1="90" y1="100" x2="96" y2="155" stroke="url(#goldGrad)" stroke-width="2"/></svg>
+    </div>
+  </section>
+
+</div>
+
+<!-- Letter modal (shared) -->
+<div class="letter-modal" id="letterModal">
+  <div class="letter-modal-backdrop" onclick="closeLetter()"></div>
+  <div class="letter-card" role="dialog" aria-modal="true">
+    <div class="seal-mark">♥</div>
+    <h3 class="letter-title" id="letterTitle"></h3>
+    <p class="letter-body" id="letterBody"></p>
+    <button class="letter-close" onclick="closeLetter()" aria-label="إغلاق">✕</button>
+  </div>
+</div>
+
+<!-- Blackout finale -->
+<div id="blackout">
+  <p class="final-text" id="finalText">أحبكِ يا كل ما أملك</p>
+</div>
+
+<script>
+/* ============ AMBIENT EMBERS ============ */
+(function(){
+  const wrap = document.getElementById('embers');
+  const count = window.innerWidth < 600 ? 12 : 20;
+  for(let i=0;i<count;i++){
+    const e = document.createElement('span');
+    e.className='ember';
+    e.style.left = (Math.random()*100)+'vw';
+    e.style.animationDuration = (7+Math.random()*7)+'s';
+    e.style.animationDelay = (-Math.random()*12)+'s';
+    wrap.appendChild(e);
+  }
+})();
+
+/* ============ STAGE TRANSITIONS ============ */
+function flare(){
+  const f = document.getElementById('flare');
+  f.classList.remove('pulse'); void f.offsetWidth; f.classList.add('pulse');
+}
+function goTo(id){
+  const cur = document.querySelector('.stage.active');
+  const next = document.getElementById(id);
+  if(!next || cur===next) return;
+  flare();
+  cur.classList.remove('active');
+  next.classList.add('active');
+  if(id==='stage5') setupCake();
+}
+
+/* ============ STAGE 2: VAULT KEYPAD ============ */
+(function(){
+  const display = document.getElementById('codeDisplay');
+  const grid = document.getElementById('keypadGrid');
+  const gate = document.getElementById('gate');
+  let buf = '';
+
+  function render(){
+    display.classList.remove('error');
+    display.innerHTML = buf.length ? buf : '<span class="placeholder">MM / DD</span>';
+  }
+  function checkCode(str){
+    const parts = str.split('/').map(s=>parseInt(s,10));
+    if(parts.length!==2 || parts.some(isNaN)) return false;
+    const [a,b] = parts;
+    return (a===10&&b===4)||(a===4&&b===10);
+  }
+  function wrongCode(){
+    display.classList.add('error');
+    gate.classList.add('shake');
+    setTimeout(()=>{ gate.classList.remove('shake'); buf=''; render(); }, 650);
+  }
+  function openGate(){
+    gate.classList.add('open');
+    setTimeout(()=>{ flare(); goTo('stage3'); }, 1500);
+  }
+
+  grid.addEventListener('click', (ev)=>{
+    const btn = ev.target.closest('.key-btn');
+    if(!btn) return;
+    const k = btn.dataset.k;
+    if(k==='clear'){ buf = buf.slice(0,-1); render(); return; }
+    if(k==='ok'){
+      if(checkCode(buf)) openGate(); else wrongCode();
+      return;
+    }
+    if(buf.length>=5) return;
+    buf += k;
+    render();
+  });
+})();
+
+/* ============ STAGE 3: ENVELOPES ============ */
+const reasons = [
+  {title:"سكينة حضورك", text:"أعشق كيف يهدأ العالم كله بمجرد مجيئك، وكيف يفر الضجيج من صوتك ليحل محله أمانٌ لا أجد له شبيهاً في هذا الكون."},
+  {title:"نبضك الذي يفهم لغتي", text:"أعشق اهتمامك بإنصاف تفاصيلي، وقدرتك الإعجازية على قراءة الصمت قبل الكلمات، وكأن بين قلبي وعقلك جسراً سرياً لا يراه احد غيرك."},
+  {title:"عمق روحك واستثنائية فكرك", text:"أعشق احاديثك المليء بأفكارٍ لا يمل منها، وذوقك الباذخ في رؤية الحياة، اعشق روحك المتفردة التي لا يليق التفرد الا بها وحدها."},
+  {title:"نبل مشاعرك وصدق قربك", text:"أعشق نبلك وصدقك ونقائك، وكأن احضان وجودك هي ملاذي الأخير والوحيد في وسط أقنعة النفاق التي يرتديها سائر البشر."},
+  {title:"انكِ انغسستِ في كل أجزائي", text:"أعشق كيف أصبحتِ تجرين في مجرى دمي وفي كل فكرة وخطوة، وكيف غدت أيامي لا تُحسب جميلة إلا إذا أزهرت بنور وجهك فيها."}
+];
+const openedSet = new Set();
+(function(){
+  const wrap = document.getElementById('envelopes');
+  reasons.forEach((r,i)=>{
+    const div = document.createElement('button');
+    div.className='envelope';
+    div.setAttribute('aria-label', r.title);
+    div.innerHTML = '<span class="env-seal"></span><span class="env-title">'+r.title+'</span>';
+    div.addEventListener('click', ()=>openLetter(i));
+    wrap.appendChild(div);
+  });
+})();
+function openLetter(i){
+  const r = reasons[i];
+  document.getElementById('letterTitle').textContent = r.title;
+  document.getElementById('letterBody').textContent = r.text;
+  document.getElementById('letterModal').classList.add('show');
+  openedSet.add(i);
+  document.querySelectorAll('.envelope')[i].classList.add('opened');
+  if(openedSet.size===reasons.length){
+    document.getElementById('toMelodyBtn').classList.remove('hidden');
+  }
+}
+function closeLetter(){
+  document.getElementById('letterModal').classList.remove('show');
+}
+
+/* ============ STAGE 4: PIANO SEQUENCE ============ */
+(function(){
+  const keys = Array.from(document.querySelectorAll('.key'));
+  let step = 0;
+  let finished = false;
+
+  function highlight(){
+    keys.forEach(k=>k.classList.remove('lit'));
+    if(step < keys.length){
+      keys[step].classList.add('lit');
+    }
+  }
+  highlight();
+
+  keys.forEach((key)=>{
+    key.addEventListener('click', ()=>{
+      if(finished) return;
+      const idx = parseInt(key.dataset.index,10);
+      if(idx === step){
+        key.classList.remove('lit');
+        key.classList.add('done');
+        step++;
+        if(step >= keys.length){
+          finished = true;
+          document.getElementById('pianoHint').textContent = 'أصغي.. إنها لكِ';
+          startMelody();
+        } else {
+          highlight();
+        }
+      } else {
+        key.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}], {duration:280});
+      }
+    });
+  });
+})();
+
+function startMelody(){
+  const wave = document.getElementById('audioWave');
+  wave.classList.add('playing');
+
+  const embed = document.getElementById('audioEmbed');
+  embed.innerHTML = '<iframe width="260" height="80" frameborder="0" allow="autoplay" style="border-radius:6px;" src="https://vocaroo.com/embed/1fd03Hf6365O?autoplay=1"></iframe>';
+  embed.classList.add('ready');
+
+  const field = document.getElementById('notesField');
+  const glyphs = ['♪','♫','♬'];
+  const noteTimer = setInterval(()=>{
+    const n = document.createElement('span');
+    n.className='music-note';
+    n.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    n.style.left = (20+Math.random()*60)+'%';
+    n.style.setProperty('--drift', (Math.random()*60-30)+'px');
+    field.appendChild(n);
+    setTimeout(()=>n.remove(), 3300);
+  }, 550);
+
+  setTimeout(()=>{
+    document.getElementById('toCakeBtn').classList.remove('hidden');
+  }, 4000);
+
+  // stop spawning notes after a while so it doesn't run forever in background
+  setTimeout(()=>clearInterval(noteTimer), 120000);
+}
+
+/* ============ STAGE 5: CAKE & CANDLES ============ */
+let cakeStarted = false;
+function setupCake(){
+  if(cakeStarted) return;
+  cakeStarted = true;
+  const holder = document.getElementById('candles');
+  const total = 25;
+  const cols = 9;
+  const leftStart = 28, leftEnd = 72, topStart = 26, stepY = 4.2;
+  const stepX = (leftEnd - leftStart) / (cols - 1);
+  for(let i=0;i<total;i++){
+    const row = Math.floor(i/cols);
+    const col = i % cols;
+    const jitterX = (Math.random()*2.4-1.2);
+    const jitterY = (Math.random()*2-1);
+    const c = document.createElement('div');
+    c.className='candle';
+    c.style.left = (leftStart + col*stepX + jitterX) + '%';
+    c.style.top = (topStart + row*stepY + jitterY) + '%';
+    const f = document.createElement('span');
+    f.className='flame';
+    f.style.animationDelay = (-Math.random()*2.4)+'s';
+    c.appendChild(f);
+    holder.appendChild(c);
+  }
+  setTimeout(blowOutCandles, 15000);
+}
+function blowOutCandles(){
+  document.querySelectorAll('.candle').forEach((c,i)=>{
+    setTimeout(()=>c.classList.add('out'), i*18);
+  });
+  setTimeout(()=>{
+    const bo = document.getElementById('blackout');
+    bo.classList.add('show');
+    setTimeout(()=>{
+      document.getElementById('finalText').classList.add('visible');
+    }, 1600);
+  }, 900);
+}
+</script>
+</body>
+</html>
